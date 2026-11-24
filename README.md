@@ -1,4 +1,4 @@
-# CyberGuard: Cyber Attack Detection System
+# CyberGuard: Cyber Attack Detection System (Author: SHARMAJII0)
 
 An educational, web-based cyber attack detection **simulator**. An administrator enters or
 uploads network activity records. A rule-based Java engine checks every record against
