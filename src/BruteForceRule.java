@@ -10,6 +10,22 @@ import java.time.LocalDateTime;
  * The count comes from MySQL, so it survives a server restart, and old
  * failures (outside the time window) are not counted.
  */
+/**
+ * Rule 1: Brute-force login detection.
+ *
+ * Detects when an IP address generates a high volume of LOGIN_FAILED events
+ * within a short time window, indicating a password-guessing attack.
+ *
+ * Configuration (from detection_rules table):
+ *   - threshold: minimum number of failures required (default: 5)
+ *   - time_window: evaluation window in minutes (default: 10)
+ *
+ * The count is computed from MySQL, so it survives server restarts.
+ * Only failures within the time window relative to the current record's
+ * timestamp are counted; older failures are excluded.
+ *
+ * Returns a descriptive message on match, or null if the rule does not apply.
+ */
 public class BruteForceRule implements Rule {
 
     @Override
