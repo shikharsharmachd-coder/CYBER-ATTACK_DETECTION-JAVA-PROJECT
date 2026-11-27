@@ -3,12 +3,23 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 
 /**
- * Rule 3: Port scan.
- * Before attacking, hackers "knock on every door" - they try many ports
- * (22 SSH, 80 HTTP, 3306 MySQL ...) to see which services are open.
- * A normal user only talks to one or two ports.
+ * Rule 3: Port scan detection.
+ * Detects when an IP address probes many different ports within a short
+ * time window, indicating reconnaissance activity before an attack.
  *
- * Default: 10 or more DIFFERENT ports from one IP within 1 minute.
+ * Normal users typically interact with only one or two ports, while
+ * attackers "knock on every door" trying common services (22 SSH, 80 HTTP,
+ * 3306 MySQL, etc.).
+ *
+ * Configuration (from detection_rules table):
+ *   - threshold: minimum number of different ports required (default: 10)
+ *   - time_window: evaluation window in minutes (default: 1)
+ *
+ * The count of distinct probed ports is computed from MySQL, so it survives
+ * server restarts. Only ports within the time window relative to the current
+ * record's timestamp are counted; older probes are excluded.
+ *
+ * Returns a descriptive message on match, or null if the rule does not apply.
  */
 public class PortScanRule implements Rule {
 
