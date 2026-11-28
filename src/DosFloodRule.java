@@ -3,11 +3,22 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 
 /**
- * Rule 4: DoS / request flood.
- * A denial-of-service attack sends so many requests that the server
- * slows down or crashes for everyone else.
+ * Rule 4: DoS / request flood detection.
+ * Detects when an IP address sends a high volume of events (requests) within
+ * a short time window, indicating a denial-of-service attack.
  *
- * Default: 60 or more events (of any type) from one IP within 1 minute.
+ * A denial-of-service attack sends so many requests that the server slows
+ * down or crashes for everyone else.
+ *
+ * Configuration (from detection_rules table):
+ *   - threshold: minimum number of events required (default: 60)
+ *   - time_window: evaluation window in minutes (default: 1)
+ *
+ * The count of events is computed from MySQL, so it survives server restarts.
+ * Only events within the time window relative to the current record's timestamp
+ * are counted; older events are excluded.
+ *
+ * Returns a descriptive message on match, or null if the rule does not apply.
  */
 public class DosFloodRule implements Rule {
 
