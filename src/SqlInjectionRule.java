@@ -1,9 +1,19 @@
 import java.util.regex.Pattern;
 
 /**
- * Rule 5: SQL injection.
- * The attacker types SQL code into a form/URL hoping the website pastes it
- * straight into a query, e.g.  username = admin' OR '1'='1
+ * Rule 5: SQL injection detection.
+ * Detects when an attacker attempts to inject SQL code into a web application
+ * through input fields or URL parameters, hoping the site will execute it
+ * directly in a database query.
+ *
+ * Common injection patterns include: ' OR '1'='1', OR 1=1, UNION SELECT,
+ * ; DROP TABLE, '; DELETE, admin'-- (comment injection), sleep(5) (time-based),
+ * and information_schema queries.
+ *
+ * Configuration (from detection_rules table):
+ *   - threshold: minimum number of pattern matches required (default: 3)
+ *
+ * Returns a descriptive message on match, or null if the rule does not apply.
  */
 public class SqlInjectionRule extends PatternRule {
 
