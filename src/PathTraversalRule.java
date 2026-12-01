@@ -1,9 +1,20 @@
 import java.util.regex.Pattern;
 
 /**
- * Rule 7: Path traversal.
- * The attacker uses "../" to climb out of the web folder and read
- * private files on the server, e.g. /download?file=../../etc/passwd
+ * Rule 7: Path traversal detection.
+ * Detects when an attacker attempts to access files outside the web root
+ * by using path traversal sequences (e.g. "../") to climb up the directory
+ * tree and read private files on the server.
+ *
+ * Common path traversal patterns include: "../" to move up one directory level,
+ * URL-encoded variants ("%2e%2e" or "%5c"), and direct references to
+ * sensitive system files such as /etc/passwd, /etc/shadow, /etc/hosts on
+ * Linux, or c:\windows and boot.ini on Windows.
+ *
+ * Configuration (from detection_rules table):
+ *   - threshold: minimum number of pattern matches required (default: 2)
+ *
+ * Returns a descriptive message on match, or null if the rule does not apply.
  */
 public class PathTraversalRule extends PatternRule {
 
