@@ -1,9 +1,20 @@
 import java.util.regex.Pattern;
 
 /**
- * Rule 8: Command injection.
- * The attacker adds operating-system commands to an input, hoping the
- * server runs them, e.g.  ping?host=8.8.8.8; rm -rf /
+ * Rule 8: Command injection detection.
+ * Detects when an attacker attempts to inject operating-system commands into
+ * input data that is processed by the server, hoping the server will execute
+ * them on the underlying system.
+ *
+ * Common command injection patterns include: semicolon-separated commands
+ * (; rm -rf /, ; whoami), pipe-separated commands (| nc, | cat, | bash),
+ * command substitution (&& wget, && curl, && rm, `command`, $(command)),
+ * and direct shell references (/bin/bash, cmd.exe, powershell).
+ *
+ * Configuration (from detection_rules table):
+ *   - threshold: minimum number of pattern matches required (default: 3)
+ *
+ * Returns a descriptive message on match, or null if the rule does not apply.
  */
 public class CommandInjectionRule extends PatternRule {
 
