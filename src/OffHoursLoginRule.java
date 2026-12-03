@@ -1,11 +1,19 @@
 import java.sql.Connection;
 
 /**
- * Rule 9: Off-hours login.
+ * Rule 9: Off-hours login detection.
+ * Detects when a successful login occurs outside normal working hours, which
+ * can indicate that a stolen password is being used while nobody is watching.
+ *
  * A successful login at 3 AM is unusual for normal staff and can mean a
  * stolen password is being used while nobody is watching.
  *
- * Default: successful login between 00:00 and 04:59 (threshold = 5).
+ * Configuration (from detection_rules table):
+ *   - threshold: the end hour threshold (default: 5, meaning logins after
+ *     hour 5 (i.e. 00:00-04:59) are flagged as off-hours)
+ *
+ * Returns a descriptive message on match, or null if the rule does not apply
+ * (e.g. if the event type is not LOGIN_SUCCESS).
  */
 public class OffHoursLoginRule implements Rule {
 
