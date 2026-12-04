@@ -1,11 +1,18 @@
 import java.sql.Connection;
 
 /**
- * Rule 10: Data exfiltration.
- * After breaking in, attackers copy (steal) large amounts of data out.
- * A single transfer that is much bigger than normal is a warning sign.
+ * Rule 10: Data exfiltration detection.
+ * Detects when an attacker copies or transfers large amounts of data out of
+ * the system after gaining unauthorized access. A single transfer that is
+ * much bigger than normal is a warning sign of data exfiltration.
  *
- * Default: 50 MB or more in one event.
+ * After breaking in, attackers copy (steal) large amounts of data out. A
+ * single transfer that is much bigger than normal is a warning sign.
+ *
+ * Configuration (from detection_rules table):
+ *   - threshold: minimum data size in MB required to trigger (default: 50)
+ *
+ * Returns a descriptive message on match, or null if the rule does not apply.
  */
 public class DataExfiltrationRule implements Rule {
 
