@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security reports - CyberGuard</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/base.css">
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body data-page="reports">
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+        <header class="page-head">
+            <div>
+                <h1>Security report</h1>
+                <p id="reportPeriod">Summary of detected activity</p>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-ghost btn-sm" id="exportLink" href="/api/reports/export?days=7">Export CSV</a>
+                <button class="btn btn-ghost btn-sm" type="button" onclick="window.print()">Print</button>
+            </div>
+        </header>
+
+        <div class="toolbar no-print" style="padding:0 0 24px">
+            <div class="segmented" role="group" aria-label="Report period">
+                <button type="button" data-days="1" aria-pressed="false">Today</button>
+                <button type="button" data-days="7" aria-pressed="true">7 days</button>
+                <button type="button" data-days="30" aria-pressed="false">30 days</button>
+                <button type="button" data-days="90" aria-pressed="false">90 days</button>
+                <button type="button" data-days="0" aria-pressed="false">All time</button>
+            </div>
+        </div>
+
+        <div class="stack">
+            <section class="panel numbers" id="summary" style="--cols:4"></section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div><h2>Daily activity</h2><p>Records analysed per day in this period</p></div>
+                    <div class="legend">
+                        <span><i style="background:var(--series-total)"></i>All records</span>
+                        <span><i style="background:var(--series-suspicious)"></i>Suspicious</span>
+                    </div>
+                </div>
+                <div class="panel-body"><div class="chart" id="dailyChart"></div></div>
+            </section>
+
+            <div class="grid grid-3-2">
+                <section class="panel">
+                    <div class="panel-head"><div><h2>Threats detected</h2><p>Attack events per threat type</p></div></div>
+                    <div class="panel-body" id="threatBars"></div>
+                </section>
+                <section class="panel">
+                    <div class="panel-head"><div><h2>Alerts by severity</h2><p>Share of alerts in this period</p></div></div>
+                    <div class="panel-body" id="severityBar"></div>
+                </section>
+            </div>
+
+            <div class="grid grid-2">
+                <section class="panel">
+                    <div class="panel-head"><div><h2>Riskiest IP addresses</h2><p>All time, by risk score</p></div></div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>IP address</th><th>Risk score</th><th class="num">Suspicious</th></tr></thead>
+                            <tbody id="topIpRows"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel-head"><div><h2>Records by event type</h2><p>How many of each kind were suspicious</p></div></div>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>Event type</th><th class="num">Records</th><th class="num">Suspicious</th></tr></thead>
+                            <tbody id="eventTypeRows"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <section class="panel">
+                <div class="panel-head"><div><h2>Admin access log</h2><p>Latest sign-in attempts to this console</p></div></div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Time</th><th>Username</th><th class="hide-sm">IP</th><th>Result</th></tr></thead>
+                        <tbody id="historyRows"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/reports.js"></script>
+</body>
+</html>

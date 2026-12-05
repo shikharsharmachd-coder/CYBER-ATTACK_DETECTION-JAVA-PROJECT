@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard - Cyber Attack Detection System</title>
+    <meta name="description" content="An educational, rule-based cyber attack detection simulator built with Java, JDBC and MySQL.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/base.css">
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+
+<header class="site-nav">
+    <div class="wrap nav-inner">
+        <a class="logo" href="/" aria-label="CyberGuard home">
+            <span class="logo-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            CyberGuard
+        </a>
+        <nav class="nav-links" aria-label="Sections">
+            <a href="#how">How it works</a>
+            <a href="#threats">What it detects</a>
+            <a href="#console">Console</a>
+        </nav>
+        <div class="nav-end">
+            <span data-theme-slot></span>
+            <a class="btn btn-ghost btn-sm" href="/login">Admin login</a>
+        </div>
+    </div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+    <div class="wrap hero-grid">
+        <div class="hero-copy">
+            <span class="tag">Educational attack detection simulator</span>
+            <h1>Find the attack hiding in your network logs.</h1>
+            <p class="lead">
+                Upload network activity records and CyberGuard checks each one against
+                12 detection rules, raises alerts and scores every IP address by risk.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-lg" href="/login">Open the console</a>
+                <a class="btn btn-lg btn-ghost" href="#how">How it works</a>
+            </div>
+        </div>
+
+        <!-- A pretend live feed: shows what the system does at a glance -->
+        <div class="feed-wrap">
+            <div class="feed" aria-label="Example of analysed log records">
+                <div class="feed-head">
+                    <span class="mono">detection engine</span>
+                    <span class="live"><i></i>analysing</span>
+                </div>
+                <ol class="feed-rows">
+                    <li><span class="ip">192.168.1.12</span><span class="req">GET /dashboard</span><span class="res">Normal</span></li>
+                    <li class="hit"><span class="ip">45.33.12.7</span><span class="req">ssh root@server &middot; failed &times;7</span><span class="res">Brute force</span></li>
+                    <li><span class="ip">192.168.1.21</span><span class="req">GET /search?q=mouse</span><span class="res">Normal</span></li>
+                    <li class="hit"><span class="ip">103.21.244.15</span><span class="req">/login?user=admin' OR '1'='1</span><span class="res">SQL injection</span></li>
+                    <li class="hit"><span class="ip">185.220.101.4</span><span class="req">SYN &rarr; 14 different ports</span><span class="res">Port scan</span></li>
+                    <li><span class="ip">192.168.1.14</span><span class="req">GET /cart</span><span class="res">Normal</span></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section" id="how">
+    <div class="wrap">
+        <h2 class="section-title">What happens to every record</h2>
+        <ol class="steps">
+            <li>
+                <span class="step-no">1</span>
+                <h3>Collect</h3>
+                <p>The administrator types in one network event or uploads a CSV file of up to 2,000 records.</p>
+            </li>
+            <li>
+                <span class="step-no">2</span>
+                <h3>Analyse</h3>
+                <p>The Java engine runs every enabled rule on the record. Time-based rules ask MySQL how often the same IP acted recently.</p>
+            </li>
+            <li>
+                <span class="step-no">3</span>
+                <h3>Respond</h3>
+                <p>Matches become alerts. Each IP gets a risk score, and the admin resolves incidents or blocks the address.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+<!-- ============ THREATS ============ -->
+<section class="section" id="threats">
+    <div class="wrap threats">
+        <div class="threats-intro">
+            <h2 class="section-title">The 12 rules it checks</h2>
+            <p>Each rule is a small Java class with one plain condition, such as
+                &ldquo;5 failed logins from one IP within 10 minutes&rdquo;. Rules can be switched
+                off or tuned from the console without touching code.</p>
+        </div>
+
+        <div class="rule-groups">
+            <div class="rule-group">
+                <h3>Logins &amp; access</h3>
+                <ul>
+                    <li><span>Brute-force login</span><span class="sev sev-HIGH"><i></i>High</span></li>
+                    <li><span>Off-hours login</span><span class="sev sev-MEDIUM"><i></i>Medium</span></li>
+                    <li><span>Blacklisted IP</span><span class="sev sev-CRITICAL"><i></i>Critical</span></li>
+                    <li><span>Invalid or spoofed IP</span><span class="sev sev-MEDIUM"><i></i>Medium</span></li>
+                </ul>
+            </div>
+            <div class="rule-group">
+                <h3>Traffic patterns</h3>
+                <ul>
+                    <li><span>Port scan</span><span class="sev sev-HIGH"><i></i>High</span></li>
+                    <li><span>DoS / request flood</span><span class="sev sev-CRITICAL"><i></i>Critical</span></li>
+                    <li><span>Data exfiltration</span><span class="sev sev-HIGH"><i></i>High</span></li>
+                    <li><span>Known attack tool</span><span class="sev sev-MEDIUM"><i></i>Medium</span></li>
+                </ul>
+            </div>
+            <div class="rule-group">
+                <h3>Malicious requests</h3>
+                <ul>
+                    <li><span>SQL injection</span><span class="sev sev-CRITICAL"><i></i>Critical</span></li>
+                    <li><span>Command injection</span><span class="sev sev-CRITICAL"><i></i>Critical</span></li>
+                    <li><span>Cross-site scripting</span><span class="sev sev-HIGH"><i></i>High</span></li>
+                    <li><span>Path traversal</span><span class="sev sev-HIGH"><i></i>High</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CONSOLE PREVIEW ============ -->
+<section class="section" id="console">
+    <div class="wrap">
+        <div class="console-head">
+            <h2 class="section-title">One screen tells you what needs attention</h2>
+            <p>Open alerts, suspicious activity and the riskiest addresses &mdash; with full logs,
+                reports and rule settings one click away.</p>
+        </div>
+        <div class="console-shot">
+            <img class="only-dark" src="/img/console-preview.png" width="1440" height="900" loading="lazy"
+                 alt="The CyberGuard dashboard showing open alerts, a 7-day activity chart and alerts that need attention">
+            <img class="only-light" src="/img/console-preview-light.png" width="1440" height="900" loading="lazy"
+                 alt="The CyberGuard dashboard showing open alerts, a 7-day activity chart and alerts that need attention">
+        </div>
+    </div>
+</section>
+
+<!-- ============ CALL TO ACTION ============ -->
+<section class="section cta-section">
+    <div class="wrap">
+        <div class="cta">
+            <h2>Try it with the demo data</h2>
+            <p>Sign in and load <span class="mono">demo_attacks.csv</span> &mdash; 112 records that trigger all 12 rules.</p>
+            <a class="btn btn-lg" href="/login">Admin login</a>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        <span class="logo">
+            <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            CyberGuard
+        </span>
+        <p class="disclaimer">
+            Educational simulator built with HTML, CSS, JavaScript, Java, JDBC and MySQL.
+            It analyses the records you give it; it does not watch live traffic or stop real attacks.
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>

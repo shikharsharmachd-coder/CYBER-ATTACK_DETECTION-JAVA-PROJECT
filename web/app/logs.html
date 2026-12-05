@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network logs - CyberGuard</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/base.css">
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body data-page="logs">
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+        <header class="page-head">
+            <div>
+                <h1>Network logs</h1>
+                <p>Every record is checked by all enabled detection rules.</p>
+            </div>
+        </header>
+
+        <div class="tabs" role="tablist" aria-label="Network logs">
+            <button type="button" role="tab" data-tab="browse">Browse records</button>
+            <button type="button" role="tab" data-tab="add">Add a record</button>
+            <button type="button" role="tab" data-tab="import">Import CSV</button>
+        </div>
+
+        <!-- ============ BROWSE ============ -->
+        <section class="panel" id="tab-browse" role="tabpanel">
+            <div class="toolbar">
+                <div class="segmented" role="group" aria-label="Show">
+                    <button type="button" data-filter="all" aria-pressed="true">All</button>
+                    <button type="button" data-filter="suspicious" aria-pressed="false">Suspicious</button>
+                </div>
+                <label class="sr-only" for="daysFilter">Period</label>
+                <select class="input" id="daysFilter">
+                    <option value="0">All time</option>
+                    <option value="1">Today</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                </select>
+                <label class="sr-only" for="ipSearch">Search IP</label>
+                <input class="input search" id="ipSearch" placeholder="Search IP" maxlength="45">
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr><th>Time</th><th>Source IP</th><th class="hide-sm">Event</th><th>Result</th></tr>
+                    </thead>
+                    <tbody id="logRows"></tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                <span id="logCount">Loading...</span>
+                <div class="pages">
+                    <label class="sr-only" for="pageSize">Rows per page</label>
+                    <select class="input" id="pageSize">
+                        <option value="10">10 per page</option>
+                        <option value="25" selected>25 per page</option>
+                        <option value="50">50 per page</option>
+                        <option value="100">100 per page</option>
+                    </select>
+                    <span id="pageInfo"></span>
+                    <button class="btn btn-ghost btn-sm" id="prevPage" aria-label="Previous page">&larr;</button>
+                    <button class="btn btn-ghost btn-sm" id="nextPage" aria-label="Next page">&rarr;</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ ADD ONE RECORD ============ -->
+        <section class="panel hidden" id="tab-add" role="tabpanel">
+            <div class="panel-head">
+                <div><h2>Add a record</h2><p>Enter one network event by hand. Only the source IP is required.</p></div>
+            </div>
+            <form class="panel-body" id="logForm" novalidate>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="source_ip">Source IP</label>
+                        <input class="input mono" id="source_ip" name="source_ip" placeholder="192.168.1.20" maxlength="45" required>
+                    </div>
+                    <div class="field">
+                        <label for="event_type">Event type</label>
+                        <select class="input" id="event_type" name="event_type">
+                            <option value="WEB_REQUEST">Web request</option>
+                            <option value="LOGIN_FAILED">Login failed</option>
+                            <option value="LOGIN_SUCCESS">Login success</option>
+                            <option value="CONNECTION">Connection</option>
+                            <option value="FILE_TRANSFER">File transfer</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="protocol">Protocol</label>
+                        <select class="input" id="protocol" name="protocol">
+                            <option>HTTP</option><option>HTTPS</option><option>TCP</option>
+                            <option>UDP</option><option>SSH</option><option>FTP</option><option>ICMP</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="destination_port">Destination port</label>
+                        <input class="input" id="destination_port" name="destination_port" type="number" min="0" max="65535" placeholder="80">
+                    </div>
+                    <div class="field">
+                        <label for="bytes_transferred">Bytes transferred</label>
+                        <input class="input" id="bytes_transferred" name="bytes_transferred" type="number" min="0" placeholder="0">
+                    </div>
+                    <div class="field">
+                        <label for="timestamp">Time <span class="hint">(empty = now)</span></label>
+                        <input class="input" id="timestamp" name="timestamp" type="datetime-local" step="1">
+                    </div>
+                    <div class="field wide">
+                        <label for="request_data">Request / payload</label>
+                        <textarea class="input" id="request_data" name="request_data" maxlength="1000" placeholder="/login?user=admin&amp;pass=..."></textarea>
+                    </div>
+                    <div class="field wide">
+                        <label for="user_agent">User agent</label>
+                        <input class="input mono" id="user_agent" name="user_agent" maxlength="255" placeholder="Mozilla/5.0 ...">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn" type="submit" id="logSubmit" data-busy="Analysing...">Analyse record</button>
+                    <button class="btn btn-text" type="reset">Clear</button>
+                </div>
+                <div id="logResult" aria-live="polite"></div>
+            </form>
+        </section>
+
+        <!-- ============ CSV IMPORT ============ -->
+        <section class="panel hidden" id="tab-import" role="tabpanel">
+            <div class="panel-head">
+                <div><h2>Import from CSV</h2><p>Up to 2,000 records (2 MB) per file. The first row must be a header.</p></div>
+                <a class="btn btn-ghost btn-sm" href="/samples/demo_attacks.csv" download>Download sample file</a>
+            </div>
+            <div class="panel-body">
+                <label class="dropzone" id="dropzone" for="csvFile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                    <b id="dropText">Drop a CSV file here or click to choose</b>
+                    <span>.csv only</span>
+                </label>
+                <input type="file" id="csvFile" accept=".csv,text/csv" class="sr-only">
+
+                <div class="csv-columns">timestamp, source_ip, destination_port, protocol, event_type, request_data, bytes_transferred, user_agent</div>
+                <p class="form-note">
+                    Only <span class="mono">source_ip</span> and <span class="mono">event_type</span> are required.
+                    Event types: LOGIN_SUCCESS, LOGIN_FAILED, WEB_REQUEST, CONNECTION, FILE_TRANSFER.
+                </p>
+
+                <div class="form-actions">
+                    <button class="btn" id="uploadButton" data-busy="Analysing..." disabled>Upload &amp; analyse</button>
+                    <button class="btn btn-ghost" id="demoButton" data-busy="Analysing...">Load demo attack data</button>
+                </div>
+                <div id="csvResult" aria-live="polite"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/logs.js"></script>
+</body>
+</html>

@@ -1,39 +1,35 @@
-
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+/**
+ * Opens JDBC connections to MySQL.
+ *
+ * Credentials are read from environment variables so that no password
+ * is ever written inside the source code:
+ *   DB_USER, DB_PASSWORD  (required)
+ *   DB_URL                (optional, defaults to the local "cyberguard" database)
+ */
 public class DatabaseConnection {
 
-    private static final String URL =
-            "jdbc:mysql://localhost:3306/cyberguard_db";
+    private static final String DEFAULT_URL =
+            "jdbc:mysql://localhost:3306/cyberguard";
 
-    private static final String USER =
-            System.getenv("DB_USER");
+    public static Connection getConnection() throws SQLException {
 
-    private static final String PASSWORD =
-            System.getenv("DB_PASSWORD");
+        String url = System.getenv("DB_URL");
+        String user = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
 
-    public static Connection getConnection() {
-
-        if (USER == null || PASSWORD == null) {
-            System.out.println("Database credentials are missing!");
-            System.out.println("Please configure DB_USER and DB_PASSWORD.");
-            return null;
+        if (url == null || url.isBlank()) {
+            url = DEFAULT_URL;
         }
 
-        try {
-            Connection connection = DriverManager.getConnection(
-                    URL, USER, PASSWORD
-            );
-
-            System.out.println("MySQL Connected Successfully!");
-            return connection;
-
-        } catch (SQLException e) {
-            System.out.println("Database Connection Failed!");
-            System.out.println(e.getMessage());
-            return null;
+        if (user == null || password == null) {
+            throw new SQLException(
+                    "Database credentials are missing. Set DB_USER and DB_PASSWORD.");
         }
+
+        return DriverManager.getConnection(url, user, password);
     }
 }

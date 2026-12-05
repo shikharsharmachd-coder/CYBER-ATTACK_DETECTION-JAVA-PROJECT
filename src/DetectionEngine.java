@@ -1,52 +1,82 @@
-
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+/**
+ * The rule-based detection engine.
+ *
+ * For each network record it runs EVERY enabled rule (not just the first
+ * one that matches) and collects all the detections. For example, one
+ * request can be both "SQL injection" and "Attack tool detected".
+ */
 public class DetectionEngine {
 
-    // Stores failed login attempts for each IP address
-    private static HashMap<String, Integer> failedAttempts = new HashMap<>();
+    // All 12 rules, looked up by their code (e.g. "PORT_SCAN" -> PortScanRule)
+    private static final Map<String, Rule> RULES = new HashMap<>();
 
-    public static String analyze(LogEntry log) {
+    static {
+        Rule[] allRules = {
+                new BruteForceRule(),
+                new BlacklistRule(),
+                new PortScanRule(),
+                new DosFloodRule(),
+                new SqlInjectionRule(),
+                new XssRule(),
+                new PathTraversalRule(),
+                new CommandInjectionRule(),
+                new OffHoursLoginRule(),
+                new DataExfiltrationRule(),
+                new ScannerToolRule(),
+                new InvalidIpRule()
+        };
 
-        String eventType = log.getEventType().toLowerCase();
-        String severity = log.getSeverity().toLowerCase();
-        String ip = log.getIpAddress();
+        for (Rule rule : allRules) {
+            RULES.put(rule.getCode(), rule);
+        }
+    }
 
-        // Rule 1: Count failed login attempts
-        if (eventType.contains("failed login")) {
+    /**
+     * Analyses one record.
+     *
+     * @param log        the record (already saved, so time-window counts include it)
+     * @param settings   rule settings loaded from the detection_rules table
+     * @param connection database connection for rules that count earlier records
+     * @return every rule that matched (an empty list means the record looks normal)
+     */
+    public static List<Detection> analyze(NetworkLog log,
+                                          List<DetectionRule> settings,
+                                          Connection connection) throws SQLException {
 
-            // Get existing count, or start from zero
-            int attempts = failedAttempts.getOrDefault(ip, 0);
+        List<Detection> detections = new ArrayList<>();
 
-            // Increase the count
-            attempts++;
+        for (DetectionRule setting : settings) {
 
-            // Save the updated count
-            failedAttempts.put(ip, attempts);
-
-            System.out.println("Failed login attempts from "
-                    + ip + ": " + attempts);
-
-            // Check for possible brute-force activity
-            if (attempts >= 5) {
-                return "SUSPICIOUS - Possible brute-force attack detected";
+            if (!setting.isEnabled()) {
+                continue;   // admin switched this rule off
             }
 
-            return "MONITORING - Failed login attempt ("
-                    + attempts + "/5)";
+            Rule rule = RULES.get(setting.getCode());
+
+            if (rule == null) {
+                continue;   // a row in the table with no Java class - ignore it
+            }
+
+            String message = rule.check(log, setting, connection);
+
+            if (message != null) {
+                detections.add(new Detection(
+                        setting.getCode(),
+                        setting.getName(),
+                        setting.getSeverity(),
+                        setting.getRiskPoints(),
+                        message
+                ));
+            }
         }
 
-        // Rule 2: High-severity activity
-        if (severity.equals("high")) {
-            return "SUSPICIOUS - High severity activity";
-        }
-
-        // Rule 3: Unusual requests
-        if (eventType.contains("unusual request")) {
-            return "SUSPICIOUS - Unusual request detected";
-        }
-
-        // No rule matched
-        return "NORMAL - No suspicious pattern detected";
+        return detections;
     }
 }

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suspicious IPs - CyberGuard</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/base.css">
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body data-page="ips">
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+        <header class="page-head">
+            <div>
+                <h1>IP addresses</h1>
+                <p>Every rule match adds risk points to the source IP. Block the worst offenders.</p>
+            </div>
+        </header>
+
+        <div class="tabs" role="tablist" aria-label="IP addresses">
+            <button type="button" role="tab" data-tab="flagged">Flagged IPs<span class="n" id="flaggedCount"></span></button>
+            <button type="button" role="tab" data-tab="blacklist">Blacklist<span class="n" id="blacklistCount"></span></button>
+        </div>
+
+        <!-- ============ FLAGGED ============ -->
+        <div id="tab-flagged" role="tabpanel">
+            <p class="note">
+                <span>Risk level:</span>
+                <span class="sev sev-LOW"><i></i>Low 1&ndash;29</span>
+                <span class="sev sev-MEDIUM"><i></i>Medium 30&ndash;59</span>
+                <span class="sev sev-HIGH"><i></i>High 60&ndash;99</span>
+                <span class="sev sev-CRITICAL"><i></i>Critical 100+</span>
+            </p>
+            <section class="panel">
+                <div class="toolbar">
+                    <label class="sr-only" for="ipSearch">Search IP</label>
+                    <input class="input search" id="ipSearch" placeholder="Search IP" maxlength="45">
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>IP address</th><th>Risk score</th><th class="num hide-sm">Open alerts</th>
+                                <th class="hide-sm">Last seen</th><th><span class="sr-only">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="ipRows"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ============ BLACKLIST ============ -->
+        <section class="panel hidden" id="tab-blacklist" role="tabpanel">
+            <div class="panel-head">
+                <div><h2>Blacklist</h2><p>Any activity from these addresses raises a critical alert.</p></div>
+            </div>
+            <form class="toolbar" id="blockForm" novalidate>
+                <label class="sr-only" for="blockIp">IP address</label>
+                <input class="input search" id="blockIp" name="ip" placeholder="IP address" maxlength="45" required>
+                <label class="sr-only" for="blockReason">Reason</label>
+                <input class="input" id="blockReason" name="reason" placeholder="Reason (optional)" maxlength="255" style="flex:1;min-width:200px">
+                <button class="btn btn-sm" type="submit" id="blockButton" data-busy="Adding...">Add to blacklist</button>
+            </form>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr><th>IP address</th><th>Reason</th><th class="hide-sm">Added</th><th><span class="sr-only">Actions</span></th></tr>
+                    </thead>
+                    <tbody id="blacklistRows"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/ips.js"></script>
+</body>
+</html>

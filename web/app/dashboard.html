@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CyberGuard</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/base.css">
+    <script src="/js/theme.js"></script>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body data-page="dashboard">
+<div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main">
+        <header class="page-head">
+            <div>
+                <h1 id="greeting">Dashboard</h1>
+                <p id="summaryLine">Loading...</p>
+            </div>
+            <div class="page-actions">
+                <a class="btn btn-ghost" href="/app/logs#add">Add records</a>
+            </div>
+        </header>
+
+        <!-- shown only when there is no data yet -->
+        <section class="panel hidden" id="emptyState">
+            <div class="empty-hero">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                <h2>No network records yet</h2>
+                <p>Add records yourself, import a CSV file, or load the demo data set, which contains an example of all 12 attack types.</p>
+                <div class="page-actions" style="justify-content:center">
+                    <button class="btn" id="demoButton" data-busy="Analysing...">Load demo data</button>
+                    <a class="btn btn-ghost" href="/app/logs#import">Import a CSV file</a>
+                </div>
+            </div>
+        </section>
+
+        <div class="stack hidden" id="content">
+            <section class="panel numbers" id="numbers"></section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div><h2>Activity, last 7 days</h2><p>Analysed records per day</p></div>
+                    <div class="legend">
+                        <span><i style="background:var(--series-total)"></i>All records</span>
+                        <span><i style="background:var(--series-suspicious)"></i>Suspicious</span>
+                    </div>
+                </div>
+                <div class="panel-body"><div class="chart" id="activityChart"></div></div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div><h2>Needs attention</h2><p>Open alerts, most severe first</p></div>
+                    <a href="/app/alerts">All alerts &rarr;</a>
+                </div>
+                <ul class="list" id="recentAlerts"></ul>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>
