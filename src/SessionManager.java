@@ -6,12 +6,18 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Keeps track of logged-in administrators.
- *
  * After a correct login we create a long random "session token" and send it
  * to the browser as an HttpOnly cookie. The browser sends it back with every
  * request, which tells us who is logged in.
- *  - HttpOnly:        JavaScript cannot read the cookie, so an XSS bug cannot steal it
- *  - SameSite=Strict: other websites cannot make the browser send it (stops CSRF)
+ *
+ * Security features:
+ *   - HttpOnly: JavaScript cannot read the cookie, so an XSS bug cannot steal it
+ *   - SameSite=Strict: Other websites cannot make the browser send it (stops CSRF)
+ *
+ * Session management:
+ *   - Sessions expire after 8 hours (SESSION_HOURS = 8)
+ *   - Expired sessions are automatically cleaned up on each new session creation
+ *   - ConcurrentHashMap is used because many requests run concurrently
  */
 public class SessionManager {
 
