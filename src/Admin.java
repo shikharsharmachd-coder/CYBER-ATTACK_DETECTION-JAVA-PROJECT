@@ -2,6 +2,14 @@ import java.time.LocalDateTime;
 
 /**
  * An administrator account, loaded from the admins table.
+ *
+ * Each admin has a username, full name, password hash (PBKDF2), salt,
+ * and failed login attempt tracking with lockout support.
+ *
+ * Lockout behavior:
+ *   - After 5 failed attempts, the account is locked for 30 minutes
+ *   - The lockedUntil field is null when the account is not locked
+ *   - After the lockout period, the account unlocks automatically
  */
 public class Admin {
 
