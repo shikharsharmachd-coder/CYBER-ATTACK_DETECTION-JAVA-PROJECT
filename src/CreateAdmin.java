@@ -7,7 +7,14 @@ import java.util.Scanner;
  * There is deliberately NO sign-up page: on a security system, only
  * someone with access to the server should be able to create admins.
  *
- * Run:  java -cp "out;lib/*" CreateAdmin
+ * Uses PBKDF2 password hashing with a generated salt. Admin credentials
+ * are stored in the database via AdminDAO.
+ *
+ * Usage: java -cp "out;lib/*" CreateAdmin
+ *
+ * Configuration:
+ *   - Password minimum length: 8 characters
+ *   - Username pattern: 3-50 letters, digits, '_', '.' or '-'
  */
 public class CreateAdmin {
 
