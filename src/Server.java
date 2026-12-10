@@ -15,14 +15,22 @@ import java.util.concurrent.Executors;
  */
 public class Server {
 
-    private static final int PORT = 8080;
-
     public static void main(String[] args) throws IOException {
 
         checkDatabase();
 
-        // Listen only on this computer (localhost) - it is a local simulator.
-        HttpServer server = HttpServer.create(new InetSocketAddress("localhost", PORT), 0);
+        // On a hosting site (Render) the PORT variable is set: listen on all addresses.
+        // On a laptop it is not set: listen only on this computer (localhost:8080).
+        String portVariable = System.getenv("PORT");
+        HttpServer server;
+        int port;
+        if (portVariable != null && !portVariable.isBlank()) {
+            port = Integer.parseInt(portVariable.trim());
+            server = HttpServer.create(new InetSocketAddress(port), 0);
+        } else {
+            port = 8080;
+            server = HttpServer.create(new InetSocketAddress("localhost", port), 0);
+        }
 
         // ---- JSON APIs ----
         server.createContext("/api/auth/", new AuthHandler());
@@ -41,7 +49,7 @@ public class Server {
 
         System.out.println("==========================================");
         System.out.println("  CyberGuard is running");
-        System.out.println("  Open  http://localhost:" + PORT);
+        System.out.println("  Open  http://localhost:" + port);
         System.out.println("==========================================");
     }
 
