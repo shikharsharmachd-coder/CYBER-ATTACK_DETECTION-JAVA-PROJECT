@@ -60,6 +60,13 @@ form.addEventListener("submit", async (event) => {
             body: new URLSearchParams({ username, password })
         });
 
+        // 404/405 means no Java server answered (e.g. GitHub Pages or Vercel)
+        if (response.status === 404 || response.status === 405) {
+            showMessage("Login needs the Java server. This online copy is a preview only. " +
+                        "Run CyberGuard with run.bat (or GitHub Codespaces) to sign in.");
+            return;
+        }
+
         const data = await response.json().catch(() => ({}));
 
         if (response.ok) {
