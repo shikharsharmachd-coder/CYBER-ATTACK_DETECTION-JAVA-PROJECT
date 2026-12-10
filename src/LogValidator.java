@@ -11,7 +11,28 @@ import java.util.List;
  * Both the form and the CSV upload use this same class, so the rules for
  * "what is a valid record" live in exactly one place.
  *
+ * Validates all fields including source IP, event type, protocol, request data,
+ * user agent, destination port, bytes transferred, and timestamp.
+ *
  * Throws IllegalArgumentException with a friendly message when a field is wrong.
+ *
+ * Accepted time formats:
+ *   (empty)              -> current time
+ *   2026-12-05 14:30:00  -> that exact time
+ *   2026-12-05T14:30     -> same (this is what an HTML date-time input sends)
+ *   02:15                -> today at 02:15 (yesterday if that is still in the future)
+ *
+ * Validation rules:
+ *   - Source IP is required and must not exceed 45 characters
+ *   - Event type must be one of: LOGIN_SUCCESS, LOGIN_FAILED, WEB_REQUEST,
+ *     CONNECTION, FILE_TRANSFER
+ *   - Protocol must be one of: TCP, UDP, HTTP, HTTPS, SSH, FTP, ICMP
+ *   - Request data must not exceed 1000 characters
+ *   - User agent must not exceed 255 characters
+ *   - Port must be between 0 and 65535
+ *   - Bytes transferred must be a whole number (negative values rejected)
+ *   - Timestamp cannot be more than 5 minutes in the future
+ *   - Invalid timestamps throw IllegalArgumentException
  */
 public class LogValidator {
 
