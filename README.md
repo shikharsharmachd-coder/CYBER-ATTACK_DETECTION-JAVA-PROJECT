@@ -52,6 +52,12 @@ all 12 attack types.
 java -cp "out;lib/*" RuleTests
 ```
 
+### Run it online with GitHub Codespaces (no install)
+1. On the GitHub repo page: **Code → Codespaces → Create codespace on main**.
+2. Wait for it to open (first time takes a few minutes; MySQL and the schema are set up automatically).
+3. In the terminal run `bash .devcontainer/start.sh` and type an admin username and password the first time.
+4. Open the **Ports** tab → port 8080 → open the link. To let others open it, right-click → **Port Visibility → Public**.
+
 ---
 
 ## 2. How it works

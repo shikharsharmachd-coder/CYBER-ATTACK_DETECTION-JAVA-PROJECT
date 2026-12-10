@@ -1,0 +1,10 @@
+{
+  "name": "CyberGuard",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "CyberGuard website", "onAutoForward": "openBrowser" }
+  }
+}

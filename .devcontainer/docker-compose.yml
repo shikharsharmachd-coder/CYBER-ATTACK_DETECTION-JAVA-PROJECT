@@ -1,0 +1,23 @@
+# Used only by GitHub Codespaces: one container for Java, one for MySQL.
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/java:1-17-bookworm
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    network_mode: service:db        # so MySQL is reachable at localhost:3306
+    environment:
+      DB_USER: root
+      DB_PASSWORD: cyberguard_codespace
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: cyberguard_codespace
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+volumes:
+  mysql-data:
