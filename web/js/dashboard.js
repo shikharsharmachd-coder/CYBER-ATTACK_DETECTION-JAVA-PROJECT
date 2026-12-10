@@ -27,10 +27,14 @@ async function loadDashboard() {
 }
 
 function renderHeader(c, session) {
-    const hour = new Date().getHours();
-    const part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
-    const name = session.full_name || session.username || "";
-    document.getElementById("greeting").textContent = "Good " + part + (name ? ", " + name.split(" ")[0] : "");
+    // pick a random greeting each time the dashboard loads
+    const greetings = [
+        "Welcome back", "Hello", "Hi there", "Good to see you",
+        "Stay sharp", "Systems are watching", "Ready when you are", "Let's keep things secure"
+    ];
+    const pick = greetings[Math.floor(Math.random() * greetings.length)];
+    const name = session.username || "";
+    document.getElementById("greeting").textContent = pick + (name ? ", " + name : "");
 
     let line;
     if (c.total_events === 0) line = "Nothing has been analysed yet.";

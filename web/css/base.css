@@ -57,15 +57,15 @@
 
 /* ---------- light theme: same names, light values (all text passes 4.5:1 contrast) ---------- */
 [data-theme="light"] {
-    --ink: #f6f4fa;
+    --ink: #efebf6;
     --surface: #ffffff;
     --raised: #f0ecf7;
     --hover: #e9e3f4;
-    --line: #ddd5ea;
-    --line-soft: #ebe6f3;
+    --line: #d6cce6;
+    --line-soft: #e4ddef;
     --line-strong: #c7bcdb;
-    --row-hover: rgba(40, 20, 80, .025);
-    --ink-glass: rgba(246, 244, 250, .92);
+    --row-hover: #f7f4fc;
+    --ink-glass: rgba(239, 235, 246, .92);
     --surface-glass: rgba(255, 255, 255, .92);
     --shadow: rgba(60, 35, 110, .12);
 
@@ -146,7 +146,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.02
 .btn-ghost:hover { background: var(--raised); border-color: var(--line-strong); color: var(--text); }
 .btn-text { background: transparent; color: var(--muted); padding-left: 10px; padding-right: 10px; }
 .btn-text:hover { background: var(--raised); color: var(--text); }
-.btn-danger-text { background: transparent; color: var(--muted); padding-left: 10px; padding-right: 10px; }
+.btn-danger-text { background: transparent; color: var(--critical-text); padding-left: 10px; padding-right: 10px; }
 .btn-danger-text:hover { background: var(--critical-soft); color: var(--critical-text); }
 .btn-sm { padding: 7px 14px; font-size: 13px; }
 .btn-lg { padding: 14px 28px; font-size: 15px; }
@@ -186,6 +186,8 @@ select.input { cursor: pointer; }
 .sev-INFO i, .sev-SAFE i { background: var(--line); }
 .sev-OPEN i { background: var(--high); }
 .sev-RESOLVED i { background: var(--good); }
+.sev-BLOCKED { color: var(--critical-text); }
+.sev-BLOCKED i { background: var(--critical); }
 
 /* small neutral tag (used rarely) */
 .tag {
@@ -212,6 +214,18 @@ select.input { cursor: pointer; }
 .toast.error { border-color: var(--critical); }
 .toast.success { border-color: var(--good); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- light theme extras: soft tinted labels so rows are easy to tell apart ---------- */
+[data-theme="light"] .sev-CRITICAL, [data-theme="light"] .sev-HIGH, [data-theme="light"] .sev-MEDIUM,
+[data-theme="light"] .sev-OPEN, [data-theme="light"] .sev-RESOLVED, [data-theme="light"] .sev-BLOCKED {
+    padding: 3px 10px 3px 8px; border-radius: 999px; font-weight: 500;
+}
+[data-theme="light"] .sev-CRITICAL, [data-theme="light"] .sev-BLOCKED { background: #fdecee; color: #b3202f; }
+[data-theme="light"] .sev-HIGH { background: #fdf0e6; color: #a2470c; }
+[data-theme="light"] .sev-MEDIUM { background: #fbf3d9; color: #7d5a00; }
+[data-theme="light"] .sev-OPEN { background: #fdf0e6; color: #a2470c; }
+[data-theme="light"] .sev-RESOLVED { background: #e5f5ee; color: #12704a; }
+[data-theme="light"] .sev-CRITICAL i { box-shadow: none; }
 
 /* ---------- light / dark switch (built by js/theme.js) ---------- */
 .theme-toggle {

@@ -1,0 +1,109 @@
+=====================================================================
+  CyberGuard - Setup guide for teammates
+=====================================================================
+
+You do NOT need anyone else's username or password.
+Everyone runs CyberGuard on their own laptop, with their own MySQL
+database and their own admin account.
+
+
+---------------------------------------------------------------------
+ 1. Install (one time)
+---------------------------------------------------------------------
+  - Java JDK 17 or newer      (check:  java -version  and  javac -version)
+  - MySQL 8                   (remember the root password you choose)
+
+  The MySQL driver is already included in the lib folder.
+
+
+---------------------------------------------------------------------
+ 2. Create the database (one time)
+---------------------------------------------------------------------
+  Open Command Prompt in the project folder and run:
+
+      mysql -u root -p < database/schema.sql
+
+  Type YOUR MySQL root password when asked.
+
+  WARNING: running this again deletes all CyberGuard data.
+
+  If "mysql" is not recognised, open "MySQL 8.0 Command Line Client"
+  from the Start menu, log in, and run:
+
+      source D:/path/to/project/database/schema.sql
+
+  (Use forward slashes in the path.)
+
+
+---------------------------------------------------------------------
+ 3. First start: create your admin account
+---------------------------------------------------------------------
+  In Command Prompt (not PowerShell), in the project folder:
+
+      set DB_USER=root
+      set DB_PASSWORD=your_mysql_password
+      set ADMIN_USERNAME=pick_a_username
+      set ADMIN_PASSWORD=pick_a_password
+      run.bat
+
+  - ADMIN_PASSWORD must be at least 8 characters.
+  - Do not put spaces around the "=" sign.
+  - The admin is created only if no admin exists yet.
+
+  Another way to create an admin (asks for username and password):
+
+      java -cp "out;lib/*" CreateAdmin
+
+
+---------------------------------------------------------------------
+ 4. Open the site
+---------------------------------------------------------------------
+  When the console prints "Open http://localhost:8080", go to:
+
+      http://localhost:8080
+
+  Log in with the ADMIN_USERNAME and ADMIN_PASSWORD from step 3.
+
+  To stop the server, press Ctrl + C in the Command Prompt window.
+
+
+---------------------------------------------------------------------
+ 5. Every time after that
+---------------------------------------------------------------------
+  "set" only lasts for the current Command Prompt window, so each time:
+
+      set DB_USER=root
+      set DB_PASSWORD=your_mysql_password
+      run.bat
+
+  (ADMIN_USERNAME and ADMIN_PASSWORD are not needed again.)
+
+
+---------------------------------------------------------------------
+ Common problems
+---------------------------------------------------------------------
+  "Access denied for user 'root'"
+      -> DB_PASSWORD is wrong, or was not set in this window.
+
+  "Unknown database 'cyberguard'"
+      -> Step 2 was not done.
+
+  "Address already in use" / port 8080 busy
+      -> CyberGuard (or another program) is already running.
+         Close the other window first.
+
+  "javac is not recognized"
+      -> Install the JDK (not just the JRE) and add it to PATH.
+
+  Login says "account locked"
+      -> Too many wrong passwords. Wait 15 minutes and try again.
+
+
+---------------------------------------------------------------------
+ Notes
+---------------------------------------------------------------------
+  - Each laptop has its own database, so logs and alerts you add
+    will not appear on a teammate's laptop.
+  - There is no sign-up page on purpose: on a security system only
+    someone with access to the server should be able to create admins.
+  - Never put your real passwords inside the project files.

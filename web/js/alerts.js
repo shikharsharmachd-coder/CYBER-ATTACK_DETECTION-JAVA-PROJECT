@@ -60,7 +60,12 @@ function alertRows(a) {
     } else {
         actions.append(severityBadge("RESOLVED", "Resolved"));
     }
-    if (!isBlocked && a.status === "OPEN") {
+    if (isBlocked) {
+        // the IP is already on the blacklist, so there is nothing to block: say so
+        const label = severityBadge("BLOCKED", "Blocked");
+        label.title = a.ip_address + " is already on the blacklist";
+        actions.append(label);
+    } else if (a.status === "OPEN") {
         actions.append(el("button", {
             class: "btn btn-danger-text btn-sm", type: "button", "data-busy": "Blocking...",
             onclick: (e) => { e.stopPropagation(); block(a, e.currentTarget); }

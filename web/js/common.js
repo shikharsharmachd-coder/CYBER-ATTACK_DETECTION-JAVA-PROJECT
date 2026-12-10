@@ -269,8 +269,8 @@ function buildShell() {
 
     // who is logged in?
     api("/api/auth/session").then(session => {
-        userName.textContent = session.full_name || session.username;
-        avatar.textContent = (session.full_name || session.username || "A").charAt(0).toUpperCase();
+        userName.textContent = session.username;
+        avatar.textContent = (session.username || "A").charAt(0).toUpperCase();
     }).catch(() => {});
 
     refreshAlertCount();
