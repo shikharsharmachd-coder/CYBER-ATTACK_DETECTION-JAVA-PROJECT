@@ -11,6 +11,17 @@ import javax.crypto.spec.PBEKeySpec;
  * attackers would see every password. With hashing they only see a
  * one-way hash. The random "salt" makes two equal passwords produce
  * different hashes, and 65,536 iterations make guessing very slow.
+ *
+ * Configuration:
+ *   - Algorithm: PBKDF2WithHmacSHA256
+ *   - Iterations: 65,536 (slows down brute-force attacks)
+ *   - Key length: 256 bits (32 bytes)
+ *   - Salt length: 16 bytes (128 bits, randomly generated)
+ *
+ * Best practices:
+ *   - Never store passwords in plain text
+ *   - Use verifyPassword() for constant-time comparison to prevent timing attacks
+ *   - Generate a new salt for each password
  */
 public class PasswordUtil {
 
