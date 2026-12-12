@@ -9,12 +9,27 @@ import java.nio.file.Paths;
 /**
  * Serves the website files (HTML, CSS, JavaScript) from the "web" folder.
  *
- *   /             -> web/index.html        (public landing page)
+ * Mapping of URL paths to web files:
+ *   - /             -> web/index.html        (public landing page)
  *   /login        -> web/login.html        (public)
  *   /app/...      -> web/app/....html      (admins only - otherwise sent to /login)
  *
- * It also protects itself against path traversal: a request like
- * /../../secret.txt is refused because the final path must stay inside "web".
+ * Security:
+ *   - Path traversal protection: requests like /../../secret.txt are refused
+ *     because the final path must stay inside the "web" folder
+ *   - Access control: logged-in status is checked for /app/ paths
+ *   - Automatic redirection: logged-in users trying /login are redirected to /
+ *     /app/dashboard; non-logged-in users trying /app/ are redirected to /login
+ *
+ * The content type is determined automatically based on file extension:
+ *   - .html -> text/html; charset=UTF-8
+ *   - .css  -> text/css; charset=UTF-8
+ *   - .js   -> application/javascript; charset=UTF-8
+ *   - .csv  -> text/csv; charset=UTF-8
+ *   - .svg  -> image/svg+xml
+ *   - .png  -> image/png
+ *   - .ico  -> image/x-icon
+ *   - other -> application/octet-stream
  */
 public class StaticFileHandler implements HttpHandler {
 
