@@ -7,11 +7,33 @@ import java.util.concurrent.Executors;
 /**
  * Starts the CyberGuard web server.
  *
- * It uses the HTTP server that is built into Java (com.sun.net.httpserver),
+ * Uses the HTTP server that is built into Java (com.sun.net.httpserver),
  * so no framework is needed. Each address ("context") is handled by its own class.
  *
- * Run:  java -cp "out;lib/*" Server      (Windows)
- *       java -cp "out:lib/*" Server      (Mac / Linux)
+ * Server configuration:
+ *   - Port: 8080 (can be changed by setting the PORT environment variable)
+ *   - Address: localhost only (this is a local simulator)
+ *   - Thread pool: 10 concurrent requests maximum
+ *
+ * API endpoints:
+ *   - /api/auth/       - Authentication operations
+ *   - /api/logs        - Log data retrieval
+ *   - /api/alerts      - Security alerts
+ *   - /api/ips         - IP address management
+ *   - /api/rules       - Detection rules configuration
+ *   - /api/reports     - Security reports
+ *
+ * Website files are served from the "web" folder via StaticFileHandler.
+ * The default landing page is http://localhost:8080
+ *
+ * Database initialization:
+ *   - On startup, checks if MySQL is accessible
+ *   - If no admin account exists, creates one from ADMIN_USERNAME and
+ *     ADMIN_PASSWORD environment variables
+ *   - If environment variables are not set, warns the user to run CreateAdmin
+ *
+ * Usage: java -cp "out;lib/*" Server (Windows)
+ *        java -cp "out:lib/*" Server (Mac / Linux)
  */
 public class Server {
 
