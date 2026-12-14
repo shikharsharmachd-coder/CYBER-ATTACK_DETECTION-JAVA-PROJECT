@@ -11,9 +11,35 @@ import java.util.Set;
 /**
  * Network activity record APIs.
  *
+ * Endpoints:
  *   GET  /api/logs?days=7&page=1&pageSize=25&filter=suspicious&ip=10.0
  *   POST /api/logs          one record from the form
  *   POST /api/logs/upload   a whole CSV file (sent as plain text)
+ *
+ * Pagination and filtering:
+ *   - days: 0 (all), 1, 3, 7, 15, 30, or 90 days of log data. Default 0 = all.
+ *   - page: page number (1-100000). Default 1.
+ *   - pageSize: number of records per page (10, 25, 50, or 100). Default 25.
+ *   - filter: when "suspicious", only show logs that triggered at least one
+ *     detection rule.
+ *   - ip: filter by source IP address (may contain digits, hex letters, dots,
+ *     and colons, max 45 characters).
+ *
+ * CSV upload limits:
+ *   - Maximum 2 MB total file size
+ *   - Maximum 2000 rows (excluding header)
+ *   - Maximum 15 errors displayed in the response; remaining errors are silently
+ *     skipped
+ *
+ * Threat counting:
+ *   - Tracks the number of suspicious logs and counts occurrences of each threat
+ *   name detected across all processed records
+ *
+ * Error handling:
+ *   - Invalid filter values throw IllegalArgumentException
+ *   - IP search validation: only digits, hex letters, dots, and colons allowed
+ *   - CSV rows with invalid fields are skipped and counted as errors
+ *   - Database transactions are rolled back on SQL errors
  */
 public class LogHandler extends ApiHandler {
 
