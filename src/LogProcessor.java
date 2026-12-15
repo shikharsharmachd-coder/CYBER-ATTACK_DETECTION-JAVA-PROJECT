@@ -12,6 +12,19 @@ import java.util.List;
  *
  * The form, the CSV upload and the admin login page all use this class,
  * so every record is treated exactly the same way.
+ *
+ * Processing steps:
+ *   1. Save log - persists the network log entry in MySQL so that "count events
+ *      in the last N minutes" also counts this record for future rule evaluation
+ *   2. Analyze - runs all detection rules against the log entry using the
+ *      DetectionEngine; each rule that matches produces a Detection object
+ *   3. Determine severity - aggregates risk points from all matched detections
+ *      and computes the overall severity level (INFO, LOW, MEDIUM, HIGH, CRITICAL)
+ *   4. Create alerts - for each detection that matched, creates or updates an
+ *      alert in the AlertDAO, enabling notification and reporting
+ *
+ * The summary string combines all threat names separated by " | ", or
+ * "Normal - no rule matched" if no rules fired.
  */
 public class LogProcessor {
 
