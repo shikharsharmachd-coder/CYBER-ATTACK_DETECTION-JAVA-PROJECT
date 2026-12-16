@@ -5,11 +5,15 @@ import java.sql.SQLException;
  * Every detection rule implements this interface.
  *
  * The DetectionEngine does not need to know how each rule works. It just
- * calls check() on every rule (this is POLYMORPHISM: same method call,
- * different behaviour depending on the actual class).
+ * calls check() on every rule (this is POLYMORPHISM: same method call, different
+ * behaviour depending on the actual class).
  *
- * To add a 13th rule: write a new class that implements Rule, add it to
- * the list in DetectionEngine, and add a row in the detection_rules table.
+ * Each rule implements the check() method to determine if a given network log
+ * record matches the rule's pattern. The method returns a short explanation
+ * on match, or null if the rule does not apply.
+ *
+ * To add a new rule: write a new class that implements Rule, add it to the list
+ * in DetectionEngine, and add a row in the detection_rules table.
  */
 public interface Rule {
 
